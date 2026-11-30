@@ -1,6 +1,7 @@
 // The player of the native WebGPU Paperclips experiment (docs/WEBGPU.md).
 //   ?map=loop|unrolled|flat   how the lattice shader is written (same picture)
 //   ?hdr=1|test               present on an extended-range canvas with the HDR grade (?hdr-headroom= etc. as in the WebGL preview)
+import { preparePreviewAudio } from '@ahdiua/web-animation-engine/preview-audio';
 import { PaperclipsGPU } from './renderer';
 import { MAP_VARIANTS, type MapVariant } from './paperclips-shaders';
 import { hdrGradeFrom } from '../engine/hdr-color';
@@ -11,8 +12,7 @@ const canvas = document.querySelector<HTMLCanvasElement>('#c')!;
 const map = MAP_VARIANTS.find((m) => m === params.get('map')) ?? ('loop' satisfies MapVariant);
 const hdr = ['1', 'test'].includes(params.get('hdr') ?? '') ? hdrGradeFrom((key) => params.get(`hdr-${key}`)) : null;
 const engine = new PaperclipsGPU(canvas, { map, hdr, timers: params.get('timers') !== '0' });
-const audio = new Audio(new URL('audio/pdoom.m4a', document.baseURI).href);
-audio.preload = 'auto';
+const audio = new Audio();
 const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
 const seekBar = document.getElementById('seek') as HTMLInputElement;
 const status = document.getElementById('status')!;
@@ -48,6 +48,10 @@ try {
     progress.max = total; progress.value = done;
     document.getElementById('loading-text')!.textContent = `Preparing WebGPU Paperclips · ${done}/${total}`;
   });
+  const playButton = button('play');
+  playButton.disabled = true;
+  const audioReady = preparePreviewAudio(audio, new URL('audio/pdoom.m4a', document.baseURI).href, () => t)
+    .then(() => { playButton.disabled = false; });
   seekBar.min = String(engine.start); seekBar.max = String(engine.end - .001);
   const seek = (time: number) => {
     t = Math.max(engine.start, Math.min(engine.end - .001, time));
@@ -67,6 +71,7 @@ try {
     (document.getElementById('webgl') as HTMLAnchorElement).href = url.href;
   }
   async function play() {
+    if (playButton.disabled) return;
     if (playing) { playing = false; audio.pause(); update(); return; }
     if (t >= engine.end - .002) seek(engine.start);
     audio.currentTime = t;
@@ -130,6 +135,6 @@ try {
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  if (params.get('play') === '1') void play();
+  if (params.get('play') === '1') void audioReady.then(play);
   window.addEventListener('pagehide', () => { observer.disconnect(); audio.pause(); engine.dispose(); }, { once: true });
 } catch (error) { fallback(String(error)); }

@@ -1,3 +1,4 @@
+import { preparePreviewAudio } from '@ahdiua/web-animation-engine/preview-audio';
 import { filmOptions } from './engine/film-options';
 import { MOBILE_PREVIEW } from './engine/scale';
 // Entry: preview player (default) or export mode (?export=1, driven by scripts/render.ts).
@@ -200,8 +201,7 @@ function setupExport() {
 
 // ------------------------------------------------------------------ preview player
 function setupPlayer() {
-  const audio = new Audio('audio/pdoom.m4a');
-  audio.preload = 'auto';
+  const audio = new Audio();
   const scrub = document.getElementById('scrub') as HTMLInputElement;
   const info = document.getElementById('info')!;
   const marks = document.getElementById('marks')!;
@@ -239,6 +239,9 @@ function setupPlayer() {
   }
 
   let t = Number.isFinite(FROM) ? FROM! : 0;
+  playButton.disabled = true;
+  const audioReady = preparePreviewAudio(audio, 'audio/pdoom.m4a', () => t)
+    .then(() => { playButton.disabled = false; });
   let playing = false;
   let cadenceReset = true;
   let loop: [number, number] | null = null;
@@ -257,11 +260,12 @@ function setupPlayer() {
   seek(t);
 
   const toggle = () => {
+    if (playButton.disabled) return;
     if (playing) { audio.pause(); return; }
     if (audio.ended || t >= engine.duration - 0.01) seek(0);
     audio.currentTime = t;
     status.textContent = '';
-    void audio.play().catch(() => { status.textContent = 'Press Play to resume audio.'; audio.pause(); invalidate(); });
+    void audio.play().catch((e) => { status.textContent = e.name === 'NotAllowedError' ? 'Press Play to resume audio.' : String(e); audio.pause(); invalidate(); });
   };
   audio.addEventListener('play', () => {
     cadenceReset = true;
@@ -480,7 +484,7 @@ function setupPlayer() {
   window.__pdoom = { ready: true, engine, hdr: hdrState, seek, get time() { return t; }, get playing() { return playing; } };
   if (params.get('play') === '1') {
     const url = new URL(location.href); url.searchParams.delete('play'); history.replaceState(null, '', url);
-    toggle();
+    void audioReady.then(toggle);
   }
 
   // Vite HMR: re-instantiate scenes whose module changed
