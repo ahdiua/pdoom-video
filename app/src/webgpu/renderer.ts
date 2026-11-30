@@ -244,7 +244,7 @@ export class PaperclipsGPU {
     d.queue.writeBuffer(this.sceneBuffer, 0, s.data);
 
     gpu.upload(model.layer.canvas, this.overlayTexture);
-    const hud = this.hud.draw(t, { opacity: post.hud, frame: post.frame, readout: post.pdoom, paper: post.paper });
+    const hud = this.hud.draw(t, { opacity: post.hud, frame: post.frame, readout: post.pdoom ?? 0, paper: post.paper });
     if (hud.version !== this.hudVersion) { gpu.upload(this.hud.layer.canvas, this.hudTexture); this.hudVersion = hud.version; }
 
     const hdr = this.hdrGrade, f = this.frameUniforms;

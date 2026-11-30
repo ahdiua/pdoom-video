@@ -6,7 +6,7 @@
 //   gato   : the prompt floats alone; letters drift apart; the cursor holds the last letter
 import type * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { FSPass, Layer2D, W, H } from '../engine/gl';
+import { FSPass, W, H } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { rgba } from '../engine/palette';
 import { F, font, measure, plain } from '../engine/type';
@@ -38,7 +38,7 @@ const POP_PRE = 0.16; // distribution appears this long before the sampled token
 
 export default class Prompt extends Scene {
   variant: Variant = 'chatgpt';
-  ui = new Layer2D();
+  get ui() { return this.frameLayer('ui'); }
   glow = new LineBatch(3000);
   comp!: FSPass;
   line!: Line;
@@ -122,7 +122,7 @@ export default class Prompt extends Scene {
 
     // compositor + background/foreground per variant
     this.comp = new FSPass(SHADERS[this.variant], {
-      ui: { value: this.ui.texture }, t: { value: 0 }, lt: { value: 0 }, aspect: { value: W / H },
+      ui: { value: null }, t: { value: 0 }, lt: { value: 0 }, aspect: { value: W / H },
       camZ: { value: 0 }, glow: { value: 0 }, vp: { value: [0, 0] }, rot: { value: 0 }, rush: { value: 0 }, swallow: { value: 0 },
       beat: { value: 0 }, hotBoost: { value: 1.2 }, spacing: { value: 400 }, barW: { value: 22 }, barCx: { value: W / 2 }, shut: { value: 0 },
       zoomBlur: { value: 0 }, zbCenter: { value: [0.5, 0.5] }, uiAlpha: { value: 1 }, light: { value: 0 },
@@ -249,7 +249,7 @@ export default class Prompt extends Scene {
     const caret = this.drawCaret(c, t, hair, ent);
     let smileHead: { x: number; y: number } | null = null;
     if (v === 'sydney') smileHead = this.drawReply(c, t, hair);
-    L.upload();
+    this.comp.u.ui!.value = L.upload();
 
     // ---- composite
     const u = this.comp.u;

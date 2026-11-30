@@ -11,7 +11,7 @@
 //       which switches off into the loom's weft line (FIG. 13).
 import type * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { FSPass, Layer2D, W, H } from '../engine/gl';
+import { FSPass, W, H } from '../engine/gl';
 import { HEX, rgba } from '../engine/palette';
 import { F, font, measure, layout, plain, type TextLayout } from '../engine/type';
 import { PDoom, formatPDoom } from '../engine/hud';
@@ -51,7 +51,7 @@ type Style = (i: number) => { col: string; a: number };
 export default class Hook extends Scene {
   n = 1;
   pd!: PDoom;
-  L = new Layer2D();
+  get L() { return this.frameLayer('L'); }
   comp!: FSPass;
   words: Word[] = [];
   ws: number[] = [];
@@ -106,7 +106,7 @@ export default class Hook extends Scene {
     this.upLay = layout('UPPING', this.f.up, 100);
     this.finLay = layout('P(DOOM)', this.f.doom, ROOM.size);
     this.comp = new FSPass(COMP, {
-      tex: { value: this.L.texture }, bgCol: { value: [0, 0, 0] }, echo: { value: 0 }, hot: { value: 1 }, gain: { value: 1 },
+      tex: { value: null }, bgCol: { value: [0, 0, 0] }, echo: { value: 0 }, hot: { value: 1 }, gain: { value: 1 },
     });
   }
 
@@ -172,7 +172,7 @@ export default class Hook extends Scene {
       if (n === 3) this.drawTiny(c, t, 3, 1 - smoothstep(this.tNum, this.tNum + 0.06, t), 3);
       this.drawNumberPhase(c, t, inkK);
     }
-    L.upload();
+    this.comp.u.tex!.value = L.upload();
 
     const u = this.comp.u;
     (u.bgCol!.value as number[]).splice(0, 3, ...lin(bgK));

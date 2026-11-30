@@ -9,7 +9,7 @@
 //     leans, the mask rolls off the thing and is thrown back on upside down. See dense-askew.ts.
 import * as THREE from 'three';
 import { Scene, type Frame } from '../engine/scene';
-import { Layer2D, W, H } from '../engine/gl';
+import { W, H } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { F, font } from '../engine/type';
 import { Lyrics, type Line } from '../engine/lyrics';
@@ -25,7 +25,7 @@ export default class Dense extends Scene {
   gpu!: GpuFloor;
   askew!: Askew;
   press!: Press;
-  hud = new Layer2D();
+  get hud() { return this.frameLayer('hud'); }
   glow = new LineBatch(256, { screen2D: true, blend: 'add' });
   L1!: Line; L2!: Line; L3!: Line; L4!: Line;
   c2 = 0; c3 = 0; c4 = 0;

@@ -5,7 +5,7 @@
 // the fall stops dead, one block rotates out of alignment and the word highlights right-to-left.
 import * as THREE from 'three';
 import { Scene, type Frame } from '../engine/scene';
-import { FSPass, Layer2D, W, H } from '../engine/gl';
+import { FSPass, W, H } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { LIN, rgba } from '../engine/palette';
 import { F, font, layout } from '../engine/type';
@@ -39,7 +39,7 @@ export default class Stack extends Scene {
   bodies!: THREE.InstancedMesh;
   fx = new LineBatch(6000, { blend: 'add' });
   text3 = new THREE.Scene();
-  hud = new Layer2D();
+  get hud() { return this.frameLayer('hud'); }
   bg = new FSPass(/* glsl */ `
     uniform float t; uniform float fall; uniform float stopK; uniform float kick;
     void main() {

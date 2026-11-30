@@ -11,7 +11,7 @@
 // pen slides down to where `loss` starts its curve.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { FSPass, Layer2D, W, H } from '../engine/gl';
+import { FSPass, W, H } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { LIN, rgba } from '../engine/palette';
 import { F, font, layout, textPathCommands, type TextLayout } from '../engine/type';
@@ -76,7 +76,7 @@ void main() {
 export default class OpenScene extends Scene {
   lines = new LineBatch(200000, { blend: 'add' });
   fx = new LineBatch(16000, { blend: 'add' });
-  text = new Layer2D();
+  get text() { return this.frameLayer('text'); }
   bg = new FSPass(BG_FRAG, {
     uCam: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2(W, H) }, uReveal: { value: 0 },
     uPen: { value: new THREE.Vector3() }, uFade: { value: 0 },

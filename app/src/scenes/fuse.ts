@@ -11,7 +11,7 @@
 //     B-flat that follows earns a lone orange flat sign. The last half-beat inhales before the cut to the bridge.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { FSPass, Layer2D, W, H } from '../engine/gl';
+import { FSPass, W, H } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { type Line, type Word, norm } from '../engine/lyrics';
 import { HEX, LIN, rgba } from '../engine/palette';
@@ -198,8 +198,8 @@ export default class Fuse extends Scene {
   ground = new FSPass(GROUND_FRAG, { iA: { value: new THREE.Vector3() }, iB: { value: new THREE.Vector3() }, spark: { value: new THREE.Vector2() }, zoom: { value: 1 }, time: { value: 0 }, bright: { value: 1 } });
   chart = new FSPass(CHART_FRAG, { top: { value: 0 }, iA: { value: new THREE.Vector3() }, iB: { value: new THREE.Vector3() }, spark: { value: new THREE.Vector2() }, zoom: { value: 1 }, dark: { value: 0 }, time: { value: 0 } }, { blending: THREE.NormalBlending, transparent: true });
   textComp = new FSPass(TEXT_FRAG, { tex: { value: null }, glow: { value: null }, glowGain: { value: 3 } }, { blending: THREE.CustomBlending, transparent: true });
-  text = new Layer2D();
-  glow = new Layer2D(W / 2, H / 2, 1); // half-res at every output scale: the soft glow keeps its size
+  get text() { return this.frameLayer('text'); }
+  get glow() { return this.frameLayer('glow', W / 2, H / 2, 1); } // half-res at every output scale: the soft glow keeps its size
   add = new LineBatch(30000, { blend: 'add' });
   ink = new LineBatch(12000, { blend: 'normal' });
   over = new LineBatch(4000, { blend: 'normal' });

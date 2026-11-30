@@ -14,7 +14,7 @@
 //      re-form as a paperclip drawn by the spark. Locked overhead, slow corkscrew.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { FSPass, Layer2D, W, H } from '../engine/gl';
+import { FSPass, W, H } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { LIN, rgba } from '../engine/palette';
 import { F, font, layout, measure, textPoints, type TextLayout } from '../engine/type';
@@ -101,7 +101,7 @@ export default class SpacetimeScene extends Scene {
   lens = new LensPass(this.src.texture);
   L3 = new LineBatch(160000, { screen2D: false, blend: 'add' });
   L2 = new LineBatch(24000, { screen2D: true, blend: 'add' });
-  text = new Layer2D();
+  get text() { return this.frameLayer('text'); }
 
   // ---- timing (all derived from the lyric and the beat grid)
   T0 = 0; T1 = 0;

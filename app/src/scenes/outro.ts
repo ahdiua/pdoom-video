@@ -30,8 +30,8 @@ const RX = 170, RY = 700, RK = 5.2;
 export default class Outro extends Scene {
   private plateTex: (THREE.Texture | null)[] = [];
   private lines = new LineBatch(20000);
-  private ui = new Layer2D();
-  private placeholder = new Layer2D();
+  private get ui() { return this.frameLayer('ui'); }
+  private get placeholder() { return this.frameLayer('placeholder'); }
   private plate = new FSPass(/* glsl */ `
     uniform sampler2D tex; uniform float zoom, rot, duo, kick, alpha; uniform vec2 shift;
     void main() {

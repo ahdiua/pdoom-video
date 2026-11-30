@@ -133,8 +133,12 @@ export default class Shoggoth extends Scene {
     tpO: { value: [v3(0, 0, 0), v3(0, 0, 0)] }, tpU: { value: [v3(1, 0, 0), v3(1, 0, 0)] }, tpV: { value: [v3(0, -1, 0), v3(0, -1, 0)] },
     tpN: { value: [v3(0, 0, 1), v3(0, 0, 1)] }, tpCap: { value: [0.2, 0.2] }, tpK: { value: [0, 0] }, tpHot: { value: [0, 0] }, txXray: { value: 1 },
   });
-  private textL = new Layer2D();
-  private over = new Layer2D();
+  private get textL() {
+    const layer = this.frameLayer('textL');
+    layer.texture.colorSpace = THREE.NoColorSpace;
+    return layer;
+  }
+  private get over() { return this.frameLayer('over'); }
 
   private L1!: Line; private L2!: Line; private shroomsW: Word | null = null; private tSee = 0;
   private tS = 0; private tE = 0; private tThrough = 0; private tLies = 0; private tBack = 0; private tCut2 = 0; private tWith = 0; private tClose0 = 0; private tCollapse = 0;
@@ -149,7 +153,6 @@ export default class Shoggoth extends Scene {
   private bandX = -1000; private bandW = 130; private bandOn = 0; private trailK = 0;
 
   override async init() {
-    this.textL.texture.colorSpace = THREE.NoColorSpace;
     const { lyrics: ly, audio: au } = this.ctx;
     this.pdoom = new PDoom(ly);
     this.L1 = ly.get('shoggoth');

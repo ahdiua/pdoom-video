@@ -1,3 +1,5 @@
+import { filmOptions } from './engine/film-options';
+import { MOBILE_PREVIEW } from './engine/scale';
 // Entry: preview player (default) or export mode (?export=1, driven by scripts/render.ts).
 import { Engine, errorText, type AdaptiveSampling } from './engine/engine';
 import { PW, PH, SCALE } from './engine/gl';
@@ -21,14 +23,7 @@ const canvas = document.getElementById('c') as HTMLCanvasElement;
 canvas.width = PW;
 canvas.height = PH;
 
-const engine = new Engine(canvas, makeTimeline, { hdrCapable: !!HDR_MODE });
-engine.preview = !EXPORT;
-if (!EXPORT) {
-  let detail: unknown;
-  try { detail = JSON.parse(sessionStorage.getItem('pdoom-preview-v2') ?? '{}')?.detail; } catch { /* private browsing */ }
-  detail = params.get('detail') ?? detail;
-  if (isDetailMode(detail)) engine.quality.mode = detail;
-}
+let engine: Engine;
 
 function fallbackToSDR(reason: string) {
   engine.setHdrDisplay(null);
@@ -63,6 +58,15 @@ declare global {
 let TIMELINE: typeof engine.timeline = [];
 
 async function boot() {
+  engine = new Engine(canvas, makeTimeline, { ...filmOptions, hdrCapable: !!HDR_MODE });
+  engine.hdrGrade = hdrGradeFrom(() => null);
+  engine.preview = !EXPORT;
+  if (!EXPORT) {
+    let detail: unknown;
+    try { detail = JSON.parse(sessionStorage.getItem('pdoom-preview-v2') ?? '{}')?.detail; } catch { /* private browsing */ }
+    detail = params.get('detail') ?? detail;
+    if (isDetailMode(detail)) engine.quality.mode = detail;
+  }
   const loading = document.getElementById('loading')!;
   const loadingText = document.getElementById('loading-text')!;
   const loadingProgress = document.getElementById('loading-progress') as HTMLProgressElement;
@@ -77,7 +81,7 @@ async function boot() {
       loadingProgress.max = Math.max(1, total);
       loadingProgress.value = completed;
       loadingText.textContent = phase === 'ready' ? 'Ready' : `${phase === 'compile' ? 'Preparing shaders' : 'Preparing graphics'} · ${scene} · ${completed}/${total}`;
-    });
+    }, FROM ?? 0);
   }
   if (engine.hdrDisplay) {
     loadingText.textContent = 'Preparing HDR display…';
@@ -328,6 +332,7 @@ function setupPlayer() {
     save(); location.replace(url.href);
   };
   const switchResolution = () => {
+    if (MOBILE_PREVIEW) return;
     // Scale is compiled into scene shaders and canvas backing stores. Recreate the
     // page, retaining time/settings, instead of merely stretching a 1080p image.
     const url = new URL(location.href);
@@ -391,6 +396,12 @@ function setupPlayer() {
   resolution.textContent = `${curRes} (Switch to ${nextRes})`;
   resolution.title = `Current resolution: ${curRes}. Click or press R to switch to ${nextRes}; reloads at the current time`;
   resolution.setAttribute('aria-label', `Current resolution: ${curRes}. Switch to ${nextRes}`);
+  if (MOBILE_PREVIEW) {
+    resolution.disabled = true;
+    resolution.textContent = curRes;
+    resolution.title = 'Mobile preview uses 1080p to limit graphics memory.';
+    resolution.setAttribute('aria-label', resolution.title);
+  }
   playButton.onclick = toggle;
   resolution.onclick = switchResolution;
   fullscreen.onclick = () => { void toggleFullscreen(); };

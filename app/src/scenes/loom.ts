@@ -13,7 +13,7 @@
 //    FIG. 14's first shot, rendered live — the dive lands exactly on the cut.
 import * as THREE from 'three';
 import { Scene, type Frame } from '../engine/scene';
-import { FSPass, Layer2D, W, H, SCALE, SS_TAP, makeRT, scaleContext2D } from '../engine/gl';
+import { FSPass, W, H, SCALE, SS_TAP, makeRT, scaleContext2D } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { LIN, rgba } from '../engine/palette';
 import { F, font, measure, plain } from '../engine/type';
@@ -51,7 +51,7 @@ export default class Loom extends Scene {
   });
   atlasTex!: THREE.CanvasTexture;
   lines = new LineBatch(8000);
-  layer = new Layer2D();
+  get layer() { return this.frameLayer('layer'); }
   // Droste source plate (own texture with mipmaps: it is sampled heavily minified)
   plateCanvas = document.createElement('canvas');
   plateCtx!: CanvasRenderingContext2D;

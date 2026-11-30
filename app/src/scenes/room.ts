@@ -18,7 +18,7 @@
 //     board toward the lens, ending in the exact screen layout the shoggoth plate picks up.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { FSPass, Layer2D, W, H } from '../engine/gl';
+import { FSPass, W, H } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { LIN, rgba } from '../engine/palette';
 import { F, font, layout, ot } from '../engine/type';
@@ -135,8 +135,8 @@ export default class Room extends Scene {
   glow = new LineBatch(70000, { blend: 'add' }); // hot things: sparks, rings, acid tips, echoes
   inkF = new LineBatch(90000, { blend: 'max' }); // room: in front of the board's plane
   glowF = new LineBatch(50000, { blend: 'add' });
-  text = new Layer2D();
-  text2 = new Layer2D(); // paper in front of the board
+  get text() { return this.frameLayer('text'); }
+  get text2() { return this.frameLayer('text2'); } // paper in front of the board
 
   // timing (song seconds), all derived from lyrics + beat grid in init()
   private L1!: Line; private L2!: Line; private L3!: Line;

@@ -9,7 +9,7 @@
 // collapses to a point at the exact centre of the frame: the spark the outro detonates.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { Layer2D, W, H } from '../engine/gl';
+import { W, H } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { LIN, rgba } from '../engine/palette';
 import { F, font, measure } from '../engine/type';
@@ -21,7 +21,7 @@ import { ILYA } from './ilya-glsl';
 
 export default class IlyaScene extends Scene {
   room!: IlyaRoom;
-  layer = new Layer2D();
+  get layer() { return this.frameLayer('layer'); }
   glow = new LineBatch(4000, { blend: 'add' });
   slit = new LineBatch(64, { blend: 'max' });
   /** the beat the curtains meet on (the one before "show?") */

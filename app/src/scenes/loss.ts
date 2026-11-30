@@ -8,7 +8,7 @@
 // (hard cut into the pre-chorus).
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { W, H, clearRT, Layer2D } from '../engine/gl';
+import { W, H, clearRT } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { LIN, rgba } from '../engine/palette';
 import { F, font, layout, plain, type TextLayout } from '../engine/type';
@@ -204,7 +204,7 @@ export default class LossScene extends Scene {
   terrMat!: THREE.RawShaderMaterial;
   lines3 = new LineBatch(40000, { screen2D: false, depthTest: true, blend: 'add' });
   lines2 = new LineBatch(6000, { screen2D: true, blend: 'add' });
-  text = new Layer2D();
+  get text() { return this.frameLayer('text'); }
 
   // timing (all derived from lyrics & beat grid)
   L1!: Line; L2!: Line;

@@ -6,7 +6,7 @@
 //  D. "One E thirty flops a second": a 31-drum mechanical odometer rolls to 10^30.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '../engine/scene';
-import { Layer2D, W, H, makeRT } from '../engine/gl';
+import { W, H, makeRT } from '../engine/gl';
 import { LineBatch } from '../engine/lines';
 import { LIN, rgba } from '../engine/palette';
 import { F, font, glyphX, layout, textPath2D } from '../engine/type';
@@ -32,8 +32,8 @@ export default class Ascent extends Scene {
   rtB = makeRT();
   ink = new LineBatch(24000, { blend: 'normal' });
   glow = new LineBatch(8000);
-  L1 = new Layer2D();
-  L2 = new Layer2D();
+  get L1() { return this.frameLayer('L1'); }
+  get L2() { return this.frameLayer('L2'); }
   odo = makeOdoPass(makeDigitAtlas());
   candles: Candle[] = makeCandles();
   nvdaPaths: { p: Path2D; x: number; w: number }[] = [];

@@ -206,7 +206,11 @@ const lerpCam = (p: Cam, q: Cam, k: number): Cam => ({ x: lerp(p.x, q.x, k), y: 
 interface TypeChar { ch: string; t: number; x: number; y: number; dens: number; jx: number; jy: number; rot: number }
 
 export default class Bureau extends Scene {
-  ink = new Layer2D();
+  get ink() {
+    const layer = this.frameLayer('ink');
+    layer.texture.colorSpace = THREE.NoColorSpace;
+    return layer;
+  }
   pageRT = makeRT();
   paper = new FSPass(PAPER_FRAG, {
     inkTex: { value: null }, camA: { value: new THREE.Vector3() }, camB: { value: new THREE.Vector3() },
@@ -248,7 +252,6 @@ export default class Bureau extends Scene {
     const { lyrics, audio } = this.ctx;
     this.pdoom = new PDoom(lyrics);
 
-    this.ink.texture.colorSpace = THREE.NoColorSpace;
     const find = (l: Line, q: string, from = 0) => l.words.slice(from).find((w) => norm(w.w).startsWith(norm(q))) ?? l.words[Math.min(from, l.words.length - 1)]!;
     this.L1 = lyrics.get('safe enough');
     this.L2 = lyrics.get('Forward MLP');

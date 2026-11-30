@@ -6,6 +6,7 @@
 // (dome, two eye pits, one smile groove). A per-frame world-space overlay canvas (labels, the
 // list structure) is sampled through the same camera, so it shares the keystone and the blur.
 import * as THREE from 'three';
+import { MOBILE_PREVIEW } from '../engine/scale';
 import { FSPass, SCALE } from '../engine/gl';
 import { rgba } from '../engine/palette';
 import { F, font } from '../engine/type';
@@ -62,8 +63,9 @@ function canvas(n: number) {
 /** The static drawing: planned route, milestones, annotations, title block (grid & terrain are procedural). */
 export function drawMap(): HTMLCanvasElement {
   const N = MAP.size;
-  const cv = canvas(N);
+  const cv = canvas(MOBILE_PREVIEW ? N / 2 : N);
   const c = cv.getContext('2d')!;
+  c.scale(cv.width / N, cv.height / N);
   c.clearRect(0, 0, N, N);
   const { PX, Y0, ms } = MAP;
   // schedule envelope
@@ -174,7 +176,7 @@ export function drawMap(): HTMLCanvasElement {
  * B = TURN (east) / AND (west), A = check marks. The shader splits the shared channels by x.
  */
 export function makeMarksTexture(): THREE.DataTexture {
-  const N = 4096, S = N / MAP.size;
+  const N = MOBILE_PREVIEW ? MAP.size / 2 : MAP.size, S = N / MAP.size;
   const cv = canvas(N);
   const c = cv.getContext('2d')!;
   c.scale(S, S);
@@ -205,8 +207,8 @@ export function makeMarksTexture(): THREE.DataTexture {
   paint('THERE', MAP.THERE_X, MAP.TURN_Y, -Math.PI / 2, 'rgb(0,255,0)', 100, 1.75);
   const rgb = c.getImageData(0, 0, N, N).data;
   // check marks
-  const cvA = canvas(N);
-  const a = cvA.getContext('2d')!;
+  cv.width = N; // reset drawing state and reuse the RGB scratch canvas
+  const a = c;
   a.scale(S, S);
   for (const m of MAP.ms.slice(0, 2)) {
     a.save(); a.translate(MAP.PX - 132, m.y);
@@ -215,10 +217,9 @@ export function makeMarksTexture(): THREE.DataTexture {
     a.restore();
   }
   const al = a.getImageData(0, 0, N, N).data;
-  const data = new Uint8Array(N * N * 4);
-  for (let i = 0; i < data.length; i += 4) {
-    data[i] = rgb[i]!; data[i + 1] = rgb[i + 1]!; data[i + 2] = rgb[i + 2]!; data[i + 3] = al[i + 3]!;
-  }
+  cv.width = cv.height = 0;
+  const data = new Uint8Array(rgb.buffer, rgb.byteOffset, rgb.byteLength);
+  for (let i = 3; i < data.length; i += 4) data[i] = al[i]!;
   const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
   t.colorSpace = THREE.NoColorSpace;
   t.generateMipmaps = true;
@@ -248,12 +249,12 @@ export function canvasTex(cv: HTMLCanvasElement, srgb: boolean) {
  * sampled by the map shader through the full camera model.
  */
 export class WorldLayer {
-  static S = 1.2 * SCALE; // texels per logical px: SCALE x denser at 4K output
+  static S = (MOBILE_PREVIEW ? 0.8 : 1.2) * SCALE; // texels per logical px: SCALE x denser at 4K output
   cv = document.createElement('canvas');
   c: CanvasRenderingContext2D;
   tex: THREE.CanvasTexture;
   cam = { x: 0, y: 0, rot: 0, zoom: 1 };
-  constructor(public w = 2880 * SCALE, public h = 1620 * SCALE) {
+  constructor(public w = Math.round(2400 * WorldLayer.S), public h = Math.round(1350 * WorldLayer.S)) {
     this.cv.width = w; this.cv.height = h;
     this.c = this.cv.getContext('2d')!;
     this.tex = new THREE.CanvasTexture(this.cv);

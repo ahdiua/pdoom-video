@@ -21,6 +21,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@ahdiua/web-animation-engine": "./vendor/ahdiua-web-animation-engine-0.2.0.tgz",
     "opentype.js": "^2.0.0",
     "three": "^0.186.0"
   }
