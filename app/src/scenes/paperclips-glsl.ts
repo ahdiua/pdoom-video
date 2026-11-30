@@ -173,21 +173,29 @@ float layerD(vec3 q, float k, out vec4 info) {
   vec2 xy = q.xy + off;
   vec2 cell = floor(xy / ${CELLF});
   vec2 cc = (cell + 0.5) * ${CELLF};
-  float ang = mod(cell.x + cell.y + k, 2.0) > 0.5 ? PI * 0.5 : 0.0;
-  vec2 lp = rotv(xy - cc, -ang);
+  bool quarterTurn = mod(cell.x + cell.y + k, 2.0) > 0.5;
+  vec2 lp = quarterTurn ? rotv(xy - cc, -PI * 0.5) : xy - cc;
   float border = ${(CELL / 2).toFixed(1)} - max(abs(lp.x), abs(lp.y));
   float fk = k < 0.5 ? fillK(cell) : 1.0;
   if (fk <= 0.0) return max(border, 0.0) + 0.5;
   float m = clamp(floor(lp.y / 10.0 + 2.0), 0.0, 3.0);
   float best = 1e5;
-  float jit = k > 0.5 ? 1.0 : 0.0;
   for (int j = 0; j < 2; j++) {
-    float mm = clamp(m + float(j) * (fract(lp.y / 10.0) > 0.5 ? 1.0 : -1.0), 0.0, 3.0);
-    vec3 h = hash33(vec3(cell, k * 7.0 + mm));
-    if (jit > 0.5 && h.x < 0.1) continue; // a few missing clips in the deeper layers
-    vec2 cp = vec2((h.y - 0.5) * 3.0 * jit, (mm - 1.5) * 10.0);
-    vec2 lq = rotv(lp - cp, -(h.z - 0.5) * 0.08 * jit) / fk;
-    float zz = q.z - (h.x - 0.5) * 0.3 * jit;
+    float mm = m + float(j) * (fract(lp.y / 10.0) > 0.5 ? 1.0 : -1.0);
+    if (mm < 0.0 || mm > 3.0) continue; // clamping would test the same edge clip twice
+    vec2 cp = vec2(0.0, (mm - 1.5) * 10.0);
+    vec2 lq;
+    float zz = q.z;
+    if (k > 0.5) {
+      vec3 h = hash33(vec3(cell, k * 7.0 + mm));
+      if (h.x < 0.1) continue;
+      cp.x = (h.y - 0.5) * 3.0;
+      lq = rotv(lp - cp, -(h.z - 0.5) * 0.08);
+      zz -= (h.x - 0.5) * 0.3;
+    } else {
+      lq = lp - cp;
+    }
+    lq /= fk;
     // cheap bounding-box bound first
     vec3 bb = vec3(abs(lq.x - 0.275) - 16.2, abs(lq.y) - 4.05, abs(zz / fk) - 0.45);
     float bx = length(max(bb, 0.0)) * fk;
@@ -208,6 +216,12 @@ float map(vec3 p, out vec4 info) {
   int stacks = ceilZ < 900.0 ? 2 : 1;
   for (int s = ZERO; s < stacks; s++) {
     float h = s == 0 ? p.z : ceilZ - p.z, seed = s == 0 ? 0.0 : 100.0;
+    // Above the stack, both layers take layerD's vertical bound. The first is nearer.
+    if (h > 1.3) {
+      float above = h - 0.9;
+      if (above < d) { d = above; info = vec4(0.0, 0.0, 0.0, seed); }
+      continue;
+    }
     float k0 = max(floor(h / -pz), 0.0);
     float ds = 1e9; vec4 si = vec4(0.0);
     for (int l = ZERO; l < 2; l++) {
